@@ -1,99 +1,66 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
-
-DEFAULT_PORT=8088
-
-PORT="${1:-$DEFAULT_PORT}"
-
-# Docker-style random session names
-# ADJECTIVES=(
-#     admiring bold clever eager festive focused
-#     gifted happy kind lucid nifty quirky
-#     relaxed serene stoic vibrant wonderful zealous
-# )
-#
-# NAMES=(
-#     babbage berners_lee dijkstra hopper knuth
-#     lovelace mccarthy ritchie shannon stallman
-#     thompson torvalds turing von_neumann wozniak
-# )
-
-random_item() {
-    local -n array=$1
-    printf '%s' "${array[RANDOM % ${#array[@]}]}"
-}
-
-generate_session_name() {
-  local adjectives=(
-    happy brave calm eager fancy gentle jolly kind
-    lucky nice proud quick shiny witty bold clever
-  )
-
-  local nouns=(
-    tiger panda eagle otter fox whale lion falcon
-    wolf bear koala shark
-  )
-
-  local adj="${adjectives[RANDOM % ${#adjectives[@]}]}"
-  local noun="${nouns[RANDOM % ${#nouns[@]}]}"
-
-  echo "${adj}-${noun}-dev"
-}
-
-if [[ -n "${2:-}" ]]; then
-    SESSION="$2"
+# DEFAULT_PORT
+DEFAULT_PORT=8080
+# Detect if we are on a Mac
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  SHELL_CMD="zsh"
 else
-    SESSION="$(generate_session_name)"
-
-    # Avoid collisions with existing sessions.
-    while tmux has-session -t "$SESSION" 2>/dev/null; do
-        SESSION="$(generate_session_name)"
-    done
+  SHELL_CMD="bash"
 fi
 
-echo "Using PORT=$PORT"
+# Generate random Docker-like name
+generate_session_name() {
+  ADJECTIVES=(happy brave calm eager fancy gentle jolly kind lucky nice proud quick shiny witty bold clever cosmic mystic swift agile bright cosmic stellar lunar solar turbo hyper mega micro)
+  NOUNS=(tiger panda eagle otter fox whale lion falcon wolf bear koala shark hawk raven badger lynx panther viper cobra dragon phoenix)
+
+  local adj=${ADJECTIVES[$RANDOM % ${#ADJECTIVES[@]}]}
+  local noun=${NOUNS[$RANDOM % ${#NOUNS[@]}]}
+  local suffix=$((RANDOM % 9000 + 1000)) # Generates a 4-digit number (1000-9999)
+
+  echo "${adj}-${noun}-${suffix}"
+}
+
+SESSION=${2:-$(generate_session_name)}
 echo "Using SESSION=$SESSION"
 
+# Check if the session already exists
+tmux has-session -t "$SESSION" 2>/dev/null
 
-# -----------------------------------------------------------------------------
-# Attach to an existing session
-# -----------------------------------------------------------------------------
+# Create new sessions [Optional: ZSH default shell]
+if [ $? != 0 ]; then
+  tmux new-session -d -s "$SESSION"  # "$SHELL_CMD"
+  tmux split-window -h -t "$SESSION" # "$SHELL_CMD"
+  tmux split-window -v -t "$SESSION" # "$SHELL_CMD"
+
+  # Optional: Send terminal command to a pane if needed
+  # tmux send-keys -t "$SESSION":0.0 "ls" C-m
+
+  tmux send-keys -t "$SESSION":0
+fi
+
+sync_tmux_env() {
+  for var in TMPDIR GOTMPDIR TEMP TEMPDIR TMP NIX_BUILD_TOP; do
+    val="${!var:-$HOME/.cache/nix-go-tmp}"
+    tmux set-environment -g "$var" "$val" 2>/dev/null || true
+  done
+}
 
 # Check if the session already exists
-if ! tmux has-session -t "$SESSION" 2>/dev/null; then
+tmux has-session -t "$SESSION" 2>/dev/null
 
-    # -----------------------------------------------------------------------------
-    # Create session
-    # -----------------------------------------------------------------------------
-    tmux new-session -d -s "$SESSION" "zsh -i"
-
-    tmux split-window \
-        -h \
-        -t "$SESSION" \
-        "hugo server -D -p $PORT --disableFastRender --cleanDestinationDir; exec zsh -i"
-
-    tmux split-window \
-        -v \
-        -t "$SESSION:0.0" \
-        "zsh -i"
-
-    tmux select-layout -t "$SESSION:0" main-vertical
-    tmux select-pane -t "$SESSION:0.0"
-
-    tmux send-keys \
-        -t "$SESSION:0.0" \
-        "hugo version; tree -L 2" \
-        C-m
+if [ $? != 0 ]; then
+  tmux start-server
+  sync_tmux_env
+  tmux new-session -d -s "$SESSION"
+  tmux split-window -h -t "$SESSION"
+  tmux split-window -v -t "$SESSION"
+  tmux send-keys -t "$SESSION":0
+else
+  sync_tmux_env
 fi
 
-# -----------------------------------------------------------------------------
-# If TMPDIR points to a stale nix-shell folder, fall back to /tmp
-# -----------------------------------------------------------------------------
-if [ ! -d "$TMPDIR" ]; then
-   export TMPDIR="/tmp"
-fi
-
+tmux attach-session -t "$SESSION"
 # -----------------------------------------------------------------------------
 # Attach
 # -----------------------------------------------------------------------------
