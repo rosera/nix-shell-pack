@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "id": "nix-go",
+      "description": "Formatting, single-file compilation",
+      "package": "go",
+      "shell": "services/nix-go/shell.nix",
+      "test": "services/nix-go/test.sh",
+      "documentation": "services/nix-go/README.md",
+      "source": "development/nix-go/shell.nix"
+    },
+    {
+      "id": "nix-pandoc",
+      "description": "Document conversion",
+      "package": "pandoc",
+      "shell": "services/nix-pandoc/shell.nix",
+      "test": "services/nix-pandoc/test.sh",
+      "documentation": "services/nix-pandoc/README.md",
+      "source": "applications/nix-pandoc/shell.nix"
+    },
+    {
+      "id": "nix-imagemagick",
+      "description": "Image processing",
+      "package": "imagemagick",
+      "shell": "services/nix-imagemagick/shell.nix",
+      "test": "services/nix-imagemagick/test.sh",
+      "documentation": "services/nix-imagemagick/README.md",
+      "source": "applications/nix-imagemagick/shell.nix"
+    },
+    {
+      "id": "nix-jq",
+      "description": "JSON transformations",
+      "package": "jq",
+      "shell": "services/nix-jq/shell.nix",
+      "test": "services/nix-jq/test.sh",
+      "documentation": "services/nix-jq/README.md",
+      "source": null
+    },
+    {
+      "id": "nix-graphviz",
+      "description": "Diagram rendering",
+      "package": "graphviz",
+      "shell": "services/nix-graphviz/shell.nix",
+      "test": "services/nix-graphviz/test.sh",
+      "documentation": "services/nix-graphviz/README.md",
+      "source": null
+    },
+    {
+      "id": "nix-python",
+      "description": "Python runtime",
+      "package": "python313",
+      "shell": "services/nix-python/shell.nix",
+      "test": "services/nix-python/test.sh",
+      "documentation": "services/nix-python/README.md",
+      "source": "development/nix-python/shell.nix"
+    },
+    {
+      "id": "nix-nodejs",
+      "description": "JavaScript runtime",
+      "package": "nodejs",
+      "shell": "services/nix-nodejs/shell.nix",
+      "test": "services/nix-nodejs/test.sh",
+      "documentation": "services/nix-nodejs/README.md",
+      "source": "development/nix-nodejs/shell.nix"
+    },
+    {
+      "id": "nix-ruby",
+      "description": "Ruby runtime",
+      "package": "ruby",
+      "shell": "services/nix-ruby/shell.nix",
+      "test": "services/nix-ruby/test.sh",
+      "documentation": "services/nix-ruby/README.md",
+      "source": "development/nix-ruby/shell.nix"
+    },
+    {
+      "id": "nix-hugo",
+      "description": "Static site builds",
+      "package": "hugo",
+      "shell": "services/nix-hugo/shell.nix",
+      "test": "services/nix-hugo/test.sh",
+      "documentation": "services/nix-hugo/README.md",
+      "source": "applications/nix-hugo/shell.nix"
+    }
+  ]
+}
